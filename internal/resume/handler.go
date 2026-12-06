@@ -32,22 +32,31 @@ func NewHandler(service Service) *Handler {
 }
 
 func (h *Handler) mapError(requestCtx rest.Context, operation string, err error) rest.Response {
-	ctx := context.Background()
-	if requestCtx != nil && requestCtx.Context() != nil {
-		ctx = requestCtx.Context()
+	ctx := loggingContext(requestCtx)
+	if errors.Is(err, ErrNotFound) {
+		h.warnContext(ctx, "resume request failed",
+			"operation", operation,
+			"status", http.StatusNotFound,
+			"error", sanitizeError(err),
+		)
+		return rest.NotFound("NOT_FOUND", "resource not found")
 	}
-	logArgs := []any{
+	h.errorContext(ctx, "resume request failed",
 		"operation", operation,
 		"status", http.StatusInternalServerError,
 		"error", sanitizeError(err),
-	}
-	if errors.Is(err, ErrNotFound) {
-		logArgs[3] = http.StatusNotFound
-		h.warnContext(ctx, "resume request failed", logArgs...)
-		return rest.NotFound("NOT_FOUND", "resource not found")
-	}
-	h.errorContext(ctx, "resume request failed", logArgs...)
+	)
 	return rest.InternalServerError("INTERNAL_SERVER_ERROR", "internal server error")
+}
+
+func loggingContext(requestCtx rest.Context) context.Context {
+	if requestCtx == nil {
+		return context.Background()
+	}
+	if ctx := requestCtx.Context(); ctx != nil {
+		return ctx
+	}
+	return context.Background()
 }
 
 func sanitizeError(err error) string {

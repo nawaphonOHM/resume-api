@@ -17,16 +17,19 @@ type cursor interface {
 }
 
 func closeCursor(ctx context.Context, cur cursor, collection string, logError handlerLogFunc) {
-	if err := cur.Close(ctx); err != nil {
-		if ctx == nil {
-			ctx = context.Background()
-		}
-		logError(ctx, "MongoDB cursor close failed",
-			"operation", "close_cursor",
-			"collection", collection,
-			"error", sanitizeError(err),
-		)
+	err := cur.Close(ctx)
+	if err == nil {
+		return
 	}
+	logCtx := ctx
+	if logCtx == nil {
+		logCtx = context.Background()
+	}
+	logError(logCtx, "MongoDB cursor close failed",
+		"operation", "close_cursor",
+		"collection", collection,
+		"error", sanitizeError(err),
+	)
 }
 
 func advanceCursor(ctx context.Context, cur cursor) error {
