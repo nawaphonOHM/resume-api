@@ -12,6 +12,7 @@ import (
 type mockCursor struct {
 	err       error
 	decodeErr error
+	closeErr  error
 	next      bool
 	closed    bool
 }
@@ -20,7 +21,7 @@ func (m *mockCursor) Next(context.Context) bool { return m.next }
 func (m *mockCursor) Err() error                { return m.err }
 func (m *mockCursor) Close(context.Context) error {
 	m.closed = true
-	return nil
+	return m.closeErr
 }
 func assignMockDoc(v any) {
 	switch d := v.(type) {

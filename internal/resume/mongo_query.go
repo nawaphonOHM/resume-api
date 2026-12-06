@@ -3,7 +3,9 @@ package resume
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/nawaphonOHM/whatever/v3/pkg/logging"
 	"github.com/nawaphonOHM/whatever/v3/pkg/mongodb"
 )
 
@@ -14,9 +16,16 @@ type cursor interface {
 	Close(context.Context) error
 }
 
-func closeCursor(ctx context.Context, cur cursor) {
+func closeCursor(ctx context.Context, cur cursor, collection string, logError handlerLogFunc) {
 	if err := cur.Close(ctx); err != nil {
-		return
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		logError(ctx, "MongoDB cursor close failed",
+			"operation", "close_cursor",
+			"collection", collection,
+			"error", sanitizeError(err),
+		)
 	}
 }
 
@@ -45,14 +54,14 @@ func fetchCursor(ctx context.Context, client *mongodb.Client, name string) (curs
 	return coll.Aggregate(ctx, pipeline)
 }
 
-func decodeCursor[T any](ctx context.Context, cur cursor) (*T, error) {
-	defer closeCursor(ctx, cur)
+func decodeCursor[T any](ctx context.Context, cur cursor, collection string, logError handlerLogFunc) (*T, error) {
+	defer closeCursor(ctx, cur, collection, logError)
 	if err := advanceCursor(ctx, cur); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("iterate cursor for collection %q: %w", collection, err)
 	}
 	var doc Document[T]
 	if err := cur.Decode(&doc); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("decode document from collection %q: %w", collection, err)
 	}
 	return &doc.Value, nil
 }
@@ -60,7 +69,7 @@ func decodeCursor[T any](ctx context.Context, cur cursor) (*T, error) {
 func queryLatest[T any](ctx context.Context, client *mongodb.Client, name string) (*T, error) {
 	cur, err := fetchCursor(ctx, client, name)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("aggregate collection %q: %w", name, err)
 	}
-	return decodeCursor[T](ctx, cur)
+	return decodeCursor[T](ctx, cur, name, logging.ErrorContext)
 }

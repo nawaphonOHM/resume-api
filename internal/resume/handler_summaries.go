@@ -8,10 +8,10 @@ import (
 )
 
 // GetSummaries handles GET /v1/summaries.
-func (h *Handler) GetSummaries(rest.Context) rest.Response {
+func (h *Handler) GetSummaries(requestCtx rest.Context) rest.Response {
 	data, err := h.service.GetSummaries(context.Background())
 	if err != nil {
-		return mapError(err)
+		return h.mapError(requestCtx, "get_summaries", err)
 	}
 	return rest.OK(data)
 }
