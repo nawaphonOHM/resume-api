@@ -8,10 +8,10 @@ import (
 )
 
 // GetSkills handles GET /v1/skills.
-func (h *Handler) GetSkills(rest.Context) rest.Response {
+func (h *Handler) GetSkills(requestCtx rest.Context) rest.Response {
 	data, err := h.service.GetSkills(context.Background())
 	if err != nil {
-		return mapError(err)
+		return h.mapError(requestCtx, "get_skills", err)
 	}
 	return rest.OK(data)
 }
