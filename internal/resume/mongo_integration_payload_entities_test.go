@@ -9,9 +9,9 @@ import (
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
 
-func verifyDetailsPayload(t *testing.T, apis []*rest.ExportableAPI) {
+func verifyDetailsPayload(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	d := decodePayload[*Details](t, apis, "/details")
+	d := decodePayload[*Details](t, registrations, "/details")
 	if d == nil {
 		t.Fatal("details payload is nil")
 	}
@@ -37,9 +37,9 @@ func verifySeniorProject(t *testing.T, sp *SeniorProject) {
 	}
 }
 
-func verifyEducationPayload(t *testing.T, apis []*rest.ExportableAPI) {
+func verifyEducationPayload(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	e := decodePayload[*Education](t, apis, "/educations")
+	e := decodePayload[*Education](t, registrations, "/educations")
 	if e == nil {
 		t.Fatal("education payload is nil")
 	}
@@ -62,15 +62,21 @@ func verifyExperienceItem(t *testing.T, item *ExperienceItem) {
 	checkNonEmptyString(t, "location", item.Location)
 }
 
-func verifyExperiencesPayload(t *testing.T, apis []*rest.ExportableAPI) {
+func verifyExperiencesPayload(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	items := decodePayload[[]*ExperienceItem](t, apis, "/experiences")
+	items := decodePayload[[]*ExperienceItem](t, registrations, "/experiences")
 	if len(items) == 0 {
 		t.Fatal("experiences payload is empty")
 	}
 	for _, item := range items {
 		verifyExperienceItem(t, item)
 	}
+}
+
+func verifyExperienceSummaryPayload(t *testing.T, registrations []*rest.RRestAPIRegistration) {
+	t.Helper()
+	value := decodePayload[string](t, registrations, "/experiences/summary")
+	checkNonEmptyString(t, "experience summary", value)
 }
 
 func verifyLinkItem(t *testing.T, item *LinkItem) {
@@ -85,9 +91,9 @@ func verifyLinkItem(t *testing.T, item *LinkItem) {
 	}
 }
 
-func verifyLinksPayload(t *testing.T, apis []*rest.ExportableAPI) {
+func verifyLinksPayload(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	items := decodePayload[[]*LinkItem](t, apis, "/links")
+	items := decodePayload[[]*LinkItem](t, registrations, "/links")
 	if len(items) == 0 {
 		t.Fatal("links payload is empty")
 	}

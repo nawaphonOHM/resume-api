@@ -8,7 +8,11 @@ import (
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
 
-const expectedTotalRoutes = 8
+const (
+	expectedTotalRoutes       = 9
+	expectedGeneralRouteCount = 7
+	expectedExperienceRoutes  = 2
+)
 
 func TestHandler_GetDetails(t *testing.T) {
 	repo := &MemoryRepository{Details: &Details{Email: "test@example.com"}}
@@ -34,6 +38,28 @@ func TestHandler_GetExperiences(t *testing.T) {
 	assertStatus(t, h.GetExperiences(nil), http.StatusNotFound)
 }
 
+func TestHandler_GetExperienceSummary(t *testing.T) {
+	const expected = "Experienced backend engineer"
+	repo := &MemoryRepository{ExperienceSummary: expected}
+	h := NewHandler(NewService(repo))
+	response := h.GetExperienceSummary(nil)
+	assertJSONData(t, response, expected)
+
+	repo.ExperienceSummary = ""
+	assertStatus(t, h.GetExperienceSummary(nil), http.StatusNotFound)
+}
+
+func TestHandler_Routes_ExperienceSummary(t *testing.T) {
+	const expected = "Experienced backend engineer"
+	reg := Routes(NewHandler(NewService(&MemoryRepository{ExperienceSummary: expected})))
+	api := findRouteAPI(reg, "/experiences/summary")
+	if api == nil {
+		t.Fatal("missing /experiences/summary route")
+	}
+	verifyRouteMethod(t, api)
+	assertJSONData(t, api.Handler(nil), expected)
+}
+
 func verifyRouteMethod(t *testing.T, api *rest.ExportableAPI) {
 	t.Helper()
 	if api.Method != rest.GET {
@@ -46,14 +72,4 @@ func verifyAllRouteMethods(t *testing.T, apis []*rest.ExportableAPI) {
 	for _, api := range apis {
 		verifyRouteMethod(t, api)
 	}
-}
-
-func TestHandler_Routes(t *testing.T) {
-	repo := &MemoryRepository{}
-	h := NewHandler(NewService(repo))
-	reg := Routes(h)
-	if reg == nil || len(reg.Apis) != expectedTotalRoutes {
-		t.Fatalf("unexpected routes registration: %v", reg)
-	}
-	verifyAllRouteMethods(t, reg.Apis)
 }

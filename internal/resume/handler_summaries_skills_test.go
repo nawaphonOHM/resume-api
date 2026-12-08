@@ -39,18 +39,27 @@ func TestHandler_GetSkills_InternalError(t *testing.T) {
 	assertStatus(t, h.GetSkills(nil), http.StatusInternalServerError)
 }
 
-func findRouteAPI(apis []*rest.ExportableAPI, path string) *rest.ExportableAPI {
-	for _, api := range apis {
-		if string(api.Path) == path {
+func findRouteAPI(registrations []*rest.RRestAPIRegistration, path string) *rest.ExportableAPI {
+	for _, registration := range registrations {
+		if api := findRegistrationRouteAPI(registration, path); api != nil {
 			return api
 		}
 	}
 	return nil
 }
 
-func verifyRoutePayload(t *testing.T, apis []*rest.ExportableAPI, path string, expected []string) {
+func findRegistrationRouteAPI(registration *rest.RRestAPIRegistration, path string) *rest.ExportableAPI {
+	for _, api := range registration.Apis {
+		if string(registration.Prefix)+string(api.Path) == path {
+			return api
+		}
+	}
+	return nil
+}
+
+func verifyRoutePayload(t *testing.T, registrations []*rest.RRestAPIRegistration, path string, expected []string) {
 	t.Helper()
-	api := findRouteAPI(apis, path)
+	api := findRouteAPI(registrations, path)
 	if api == nil {
 		t.Fatalf("missing %s route", path)
 	}
@@ -62,6 +71,6 @@ func TestHandler_Routes_SummariesAndSkills(t *testing.T) {
 	skills := []string{"Go", "MongoDB"}
 	repo := &MemoryRepository{Summaries: sums, Skills: skills}
 	reg := Routes(NewHandler(NewService(repo)))
-	verifyRoutePayload(t, reg.Apis, "/summaries", sums)
-	verifyRoutePayload(t, reg.Apis, "/skills", skills)
+	verifyRoutePayload(t, reg, "/summaries", sums)
+	verifyRoutePayload(t, reg, "/skills", skills)
 }

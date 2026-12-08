@@ -5,10 +5,20 @@ import (
 )
 
 func TestCollectionConstants(t *testing.T) {
-	if collectionSummary != "summary" {
-		t.Errorf("expected collectionSummary to be 'summary', got '%s'", collectionSummary)
+	tests := []struct {
+		name string
+		got  string
+		want string
+	}{
+		{name: "experience summary", got: collectionExperienceSummary, want: "title_for_working_experiences"},
+		{name: "summary", got: collectionSummary, want: "summary"},
+		{name: "skill", got: collectionSkill, want: "skill"},
 	}
-	if collectionSkill != "skill" {
-		t.Errorf("expected collectionSkill to be 'skill', got '%s'", collectionSkill)
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if test.got != test.want {
+				t.Errorf("expected %q, got %q", test.want, test.got)
+			}
+		})
 	}
 }

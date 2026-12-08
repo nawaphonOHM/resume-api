@@ -17,6 +17,8 @@ type Repository interface {
 	GetLatestEducations(context.Context) (*Education, error)
 	// GetLatestExperiences retrieves the latest experience document.
 	GetLatestExperiences(context.Context) ([]*ExperienceItem, error)
+	// GetLatestExperienceSummary retrieves the latest experience summary.
+	GetLatestExperienceSummary(context.Context) (string, error)
 	// GetLatestLinks retrieves the latest links document.
 	GetLatestLinks(context.Context) ([]*LinkItem, error)
 	// GetLatestNames retrieves the latest name document.

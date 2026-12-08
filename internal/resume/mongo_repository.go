@@ -36,6 +36,15 @@ func (r *MongoRepository) GetLatestExperiences(ctx context.Context) ([]*Experien
 	return *res, nil
 }
 
+// GetLatestExperienceSummary retrieves the latest experience summary document.
+func (r *MongoRepository) GetLatestExperienceSummary(ctx context.Context) (string, error) {
+	res, err := queryLatest[string](ctx, r.client, collectionExperienceSummary)
+	if err != nil {
+		return "", err
+	}
+	return *res, nil
+}
+
 // GetLatestLinks retrieves the latest links document.
 func (r *MongoRepository) GetLatestLinks(ctx context.Context) ([]*LinkItem, error) {
 	res, err := queryLatest[[]*LinkItem](ctx, r.client, "links")

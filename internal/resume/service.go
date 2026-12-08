@@ -13,6 +13,8 @@ type Service interface {
 	GetEducations(context.Context) (*Education, error)
 	// GetExperiences retrieves the latest work experiences.
 	GetExperiences(context.Context) ([]*ExperienceItem, error)
+	// GetExperienceSummary retrieves the latest work experience summary.
+	GetExperienceSummary(context.Context) (string, error)
 	// GetLinks retrieves the latest external links.
 	GetLinks(context.Context) ([]*LinkItem, error)
 	// GetNames retrieves the latest display name.
@@ -44,6 +46,17 @@ func (s *resumeService) GetEducations(ctx context.Context) (*Education, error) {
 
 func (s *resumeService) GetExperiences(ctx context.Context) ([]*ExperienceItem, error) {
 	return s.repo.GetLatestExperiences(ctx)
+}
+
+func (s *resumeService) GetExperienceSummary(ctx context.Context) (string, error) {
+	summary, err := s.repo.GetLatestExperienceSummary(ctx)
+	if err != nil {
+		return "", err
+	}
+	if summary == "" {
+		return "", ErrNotFound
+	}
+	return summary, nil
 }
 
 func (s *resumeService) GetLinks(ctx context.Context) ([]*LinkItem, error) {

@@ -18,9 +18,9 @@ func checkNonEmptyString(t *testing.T, field, value string) {
 	}
 }
 
-func getRoute(t *testing.T, apis []*rest.ExportableAPI, path string) *rest.ExportableAPI {
+func getRoute(t *testing.T, registrations []*rest.RRestAPIRegistration, path string) *rest.ExportableAPI {
 	t.Helper()
-	api := findRouteAPI(apis, path)
+	api := findRouteAPI(registrations, path)
 	if api == nil {
 		t.Fatalf("route %s not found", path)
 	}
@@ -39,25 +39,25 @@ func unmarshalSuccess[T any](t *testing.T, resp rest.Response, path string) T {
 	return res.Data
 }
 
-func decodePayload[T any](t *testing.T, apis []*rest.ExportableAPI, path string) T {
+func decodePayload[T any](t *testing.T, registrations []*rest.RRestAPIRegistration, path string) T {
 	t.Helper()
-	api := getRoute(t, apis, path)
+	api := getRoute(t, registrations, path)
 	resp := api.Handler(nil)
 	assertStatus(t, resp, http.StatusOK)
 	return unmarshalSuccess[T](t, resp, path)
 }
 
-func verifyStringPayload(t *testing.T, apis []*rest.ExportableAPI, path, expected string) {
+func verifyStringPayload(t *testing.T, registrations []*rest.RRestAPIRegistration, path, expected string) {
 	t.Helper()
-	val := decodePayload[string](t, apis, path)
+	val := decodePayload[string](t, registrations, path)
 	if val != expected {
 		t.Fatalf("%s returned %q, expected %q", path, val, expected)
 	}
 }
 
-func verifySlicePayload(t *testing.T, apis []*rest.ExportableAPI, path string) {
+func verifySlicePayload(t *testing.T, registrations []*rest.RRestAPIRegistration, path string) {
 	t.Helper()
-	slice := decodePayload[[]string](t, apis, path)
+	slice := decodePayload[[]string](t, registrations, path)
 	if len(slice) == 0 {
 		t.Fatalf("%s returned empty slice", path)
 	}
@@ -66,14 +66,15 @@ func verifySlicePayload(t *testing.T, apis []*rest.ExportableAPI, path string) {
 	}
 }
 
-func verifyPayloadIntegrity(t *testing.T, apis []*rest.ExportableAPI) {
+func verifyPayloadIntegrity(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	verifyDetailsPayload(t, apis)
-	verifyEducationPayload(t, apis)
-	verifyExperiencesPayload(t, apis)
-	verifyLinksPayload(t, apis)
-	verifyStringPayload(t, apis, "/names", "Nawaphon Isarathanachaikul")
-	verifyStringPayload(t, apis, "/titles", "Backend Software Engineer")
-	verifySlicePayload(t, apis, "/skills")
-	verifySlicePayload(t, apis, "/summaries")
+	verifyDetailsPayload(t, registrations)
+	verifyEducationPayload(t, registrations)
+	verifyExperiencesPayload(t, registrations)
+	verifyExperienceSummaryPayload(t, registrations)
+	verifyLinksPayload(t, registrations)
+	verifyStringPayload(t, registrations, "/names", "Nawaphon Isarathanachaikul")
+	verifyStringPayload(t, registrations, "/titles", "Backend Software Engineer")
+	verifySlicePayload(t, registrations, "/skills")
+	verifySlicePayload(t, registrations, "/summaries")
 }

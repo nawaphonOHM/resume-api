@@ -71,13 +71,14 @@ func handlerLogError(t *testing.T, logs []capturedHandlerLog) string {
 
 func successfulMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{
-		Details:    &Details{},
-		Education:  &Education{},
-		Experience: make([]*ExperienceItem, 0),
-		Links:      make([]*LinkItem, 0),
-		Name:       "name",
-		Titles:     "title",
-		Skills:     []string{"Go"},
-		Summaries:  []string{"summary"},
+		Details:           &Details{},
+		Education:         &Education{},
+		Experience:        make([]*ExperienceItem, 0),
+		ExperienceSummary: "experience summary",
+		Links:             make([]*LinkItem, 0),
+		Name:              "name",
+		Titles:            "title",
+		Skills:            []string{"Go"},
+		Summaries:         []string{"summary"},
 	}
 }

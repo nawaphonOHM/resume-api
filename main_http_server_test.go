@@ -1,0 +1,78 @@
+package main
+
+import (
+	"bytes"
+	"io"
+	"os"
+	"os/exec"
+	"testing"
+
+	"github.com/nawaphonOHM/resume-api/internal/resume"
+	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
+)
+
+const (
+	httpTestHelperEnv = "RESUME_API_HTTP_TEST_HELPER"
+	httpTestDataEnv   = "RESUME_API_HTTP_TEST_DATA"
+)
+
+type whateverHTTPTestServer struct {
+	url     string
+	cmd     *exec.Cmd
+	done    chan struct{}
+	waitErr error
+	output  bytes.Buffer
+}
+
+func TestWhateverHTTPServerProcess(t *testing.T) {
+	if os.Getenv(httpTestHelperEnv) != "1" {
+		return
+	}
+	if err := runWhateverHTTPTestServer(); err != nil {
+		t.Fatalf("REST server failed: %v", err)
+	}
+}
+
+func runWhateverHTTPTestServer() error {
+	repo := httpTestRepository()
+	return rest.StartREST(buildBlueprint(resume.Routes(resume.NewHandler(resume.NewService(repo)))))
+}
+
+func httpTestRepository() *resume.MemoryRepository {
+	if os.Getenv(httpTestDataEnv) != "populated" {
+		return &resume.MemoryRepository{}
+	}
+	return &resume.MemoryRepository{
+		Details:           &resume.Details{Email: "http-test@example.com"},
+		Experience:        []*resume.ExperienceItem{{Company: "Acme", Role: "Engineer"}},
+		ExperienceSummary: "Experienced engineer",
+	}
+}
+
+func startWhateverHTTPTestServer(t *testing.T, data string) *whateverHTTPTestServer {
+	t.Helper()
+	address, port := reserveHTTPTestAddress(t)
+	setHTTPTestEnvironment(t, port, data)
+	server := &whateverHTTPTestServer{
+		url:  "http://" + address,
+		cmd:  exec.Command(os.Args[0], "-test.run=^TestWhateverHTTPServerProcess$"),
+		done: make(chan struct{}),
+	}
+	startWhateverHTTPTestServerProcess(t, server)
+	t.Cleanup(func() { server.stop(t) })
+	waitForWhateverHTTPTestServer(t, server)
+	return server
+}
+
+func startWhateverHTTPTestServerProcess(t *testing.T, server *whateverHTTPTestServer) {
+	t.Helper()
+	server.cmd.Stdout = io.Discard
+	server.cmd.Stderr = &server.output
+	if err := server.cmd.Start(); err != nil {
+		t.Fatalf("failed to start HTTP server process: %v", err)
+	}
+	go func() {
+		server.waitErr = server.cmd.Wait()
+		close(server.done)
+	}()
+}
