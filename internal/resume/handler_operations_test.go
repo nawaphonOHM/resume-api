@@ -13,6 +13,7 @@ func handlerOperations() []handlerOperation {
 		{call: (*Handler).GetDetails, name: "get_details"},
 		{call: (*Handler).GetEducations, name: "get_educations"},
 		{call: (*Handler).GetExperiences, name: "get_experiences"},
+		{call: (*Handler).GetExperienceSummary, name: "get_experience_summary"},
 		{call: (*Handler).GetLinks, name: "get_links"},
 		{call: (*Handler).GetNames, name: "get_names"},
 		{call: (*Handler).GetTitles, name: "get_titles"},

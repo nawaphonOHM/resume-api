@@ -11,11 +11,11 @@ import (
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
 
-func buildBlueprint(routes *rest.RRestAPIRegistration) *rest.BluePrint {
-	return rest.NewBluePrint().WithAPIs(routes)
+func buildBlueprint(routes []*rest.RRestAPIRegistration) *rest.BluePrint {
+	return rest.NewBluePrint().WithAPIs(routes...)
 }
 
-func initRoutes(client *mongodb.Client) *rest.RRestAPIRegistration {
+func initRoutes(client *mongodb.Client) []*rest.RRestAPIRegistration {
 	repo := resume.NewMongoRepository(client)
 	service := resume.NewService(repo)
 	handler := resume.NewHandler(service)

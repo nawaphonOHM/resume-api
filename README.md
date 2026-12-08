@@ -59,7 +59,7 @@ The application is configured through environment variables prefixed with `OHM99
 |---|---|---|
 | `OHM9996_MONGODB_HOST` | *(empty)* | MongoDB server host (standalone fallback used if unset) |
 | `OHM9996_MONGODB_PORT` | `27017` | MongoDB connection port |
-| `OHM9996_MONGODB_DATABASE` | `resume_db` | Target database name |
+| `OHM9996_MONGODB_DATABASE` | `api-data` | Target database name |
 | `OHM9996_MONGODB_USERNAME` | *(empty)* | Authentication username |
 | `OHM9996_MONGODB_PASSWORD` | *(empty)* | Authentication password |
 | `OHM9996_MONGODB_AUTH_SOURCE` | `admin` | Authentication database source |
@@ -132,6 +132,18 @@ The application is configured through environment variables prefixed with `OHM99
       }
       ```
     - **Note**: Queries collection `"summary"` in MongoDB (shape: `{ "value": [...] }`). Returns 404 if unseeded or empty.
+- `GET /api/v1/experiences`: Retrieve the latest working-experience entries in the standard success envelope.
+- `GET /api/v1/experiences/summary`: Retrieve the string value from the highest-version document in `api-data.title_for_working_experiences`.
+    - **Success Response (200 OK)**:
+      ```json
+      {
+        "success": true,
+        "data": "Experienced backend engineer...",
+        "timestamp": "2026-09-28T22:00:00Z"
+      }
+      ```
+    - **Error Response (404 Not Found)**: Returned when the collection has no document or its `value` is empty.
+    - **Database Configuration**: Set `OHM9996_MONGODB_DATABASE=api-data`; the repository uses the existing configured MongoDB connection and does not select a separate database.
 - `GET /v1/skills`: Retrieve the latest skills list.
     - **Success Response (200 OK)**:
       ```json

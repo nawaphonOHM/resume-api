@@ -2,6 +2,7 @@
 package resume
 
 const (
-	collectionSkill   = "skill"
-	collectionSummary = "summary"
+	collectionExperienceSummary = "title_for_working_experiences"
+	collectionSkill             = "skill"
+	collectionSummary           = "summary"
 )

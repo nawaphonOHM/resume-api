@@ -7,15 +7,16 @@ import (
 
 // MemoryRepository provides an in-memory mock implementation of Repository for testing.
 type MemoryRepository struct {
-	Details    *Details
-	Education  *Education
-	Err        error
-	Name       string
-	Links      []*LinkItem
-	Skills     []string
-	Summaries  []string
-	Titles     string
-	Experience []*ExperienceItem
+	Details           *Details
+	Education         *Education
+	Err               error
+	Name              string
+	ExperienceSummary string
+	Links             []*LinkItem
+	Skills            []string
+	Summaries         []string
+	Titles            string
+	Experience        []*ExperienceItem
 }
 
 // NewMemoryRepository creates an empty in-memory repository.
@@ -61,6 +62,17 @@ func (m *MemoryRepository) GetLatestExperiences(ctx context.Context) ([]*Experie
 		return nil, ErrNotFound
 	}
 	return m.Experience, nil
+}
+
+// GetLatestExperienceSummary returns the in-memory experience summary or ErrNotFound.
+func (m *MemoryRepository) GetLatestExperienceSummary(ctx context.Context) (string, error) {
+	if err := m.checkErr(ctx); err != nil {
+		return "", err
+	}
+	if m.ExperienceSummary == "" {
+		return "", ErrNotFound
+	}
+	return m.ExperienceSummary, nil
 }
 
 // GetLatestLinks returns the in-memory links or ErrNotFound.
