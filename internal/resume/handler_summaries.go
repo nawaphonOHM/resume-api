@@ -24,3 +24,12 @@ func (h *Handler) GetExperienceSummary(requestCtx rest.Context) rest.Response {
 	}
 	return rest.OK(data)
 }
+
+// GetPersonalSummary handles GET /v1/personal_summary.
+func (h *Handler) GetPersonalSummary(requestCtx rest.Context) rest.Response {
+	data, err := h.service.GetPersonalSummary(context.Background())
+	if err != nil {
+		return h.mapError(requestCtx, "get_personal_summary", err)
+	}
+	return rest.OK(data)
+}

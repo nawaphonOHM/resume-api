@@ -144,6 +144,18 @@ The application is configured through environment variables prefixed with `OHM99
       ```
     - **Error Response (404 Not Found)**: Returned when the collection has no document or its `value` is empty.
     - **Database Configuration**: Set `OHM9996_MONGODB_DATABASE=api-data`; the repository uses the existing configured MongoDB connection and does not select a separate database.
+- `GET /api/v1/personal_summary`: Retrieve ordered personal-summary items from the highest-version document in the configured database's `personal_summary` collection.
+    - **Success Response (200 OK)**:
+      ```json
+      {
+        "success": true,
+        "data": [
+          {"title": "Introduction", "detail": "Personal summary detail", "order_number": 1}
+        ],
+        "timestamp": "2026-09-28T22:00:00Z"
+      }
+      ```
+    - An empty `data` array is valid; a missing document returns 404.
 - `GET /v1/skills`: Retrieve the latest skills list.
     - **Success Response (200 OK)**:
       ```json

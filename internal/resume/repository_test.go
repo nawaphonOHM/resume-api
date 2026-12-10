@@ -69,6 +69,13 @@ func TestMongoRepository_NilClient(t *testing.T) {
 	assertNilClient(t, err)
 }
 
+func TestMongoRepository_NilClientPersonalSummary(t *testing.T) {
+	ctx := context.Background()
+	r := NewMongoRepository(nil)
+	_, err := r.GetLatestPersonalSummary(ctx)
+	assertNilClient(t, err)
+}
+
 func TestMongoRepository_NilClientMore(t *testing.T) {
 	ctx := context.Background()
 	r := NewMongoRepository(nil)

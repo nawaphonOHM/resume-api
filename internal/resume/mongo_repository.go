@@ -54,6 +54,15 @@ func (r *MongoRepository) GetLatestLinks(ctx context.Context) ([]*LinkItem, erro
 	return *res, nil
 }
 
+// GetLatestPersonalSummary retrieves the latest personal summary document.
+func (r *MongoRepository) GetLatestPersonalSummary(ctx context.Context) ([]*PersonalSummaryItem, error) {
+	res, err := queryLatest[[]*PersonalSummaryItem](ctx, r.client, collectionPersonalSummary)
+	if err != nil {
+		return nil, err
+	}
+	return *res, nil
+}
+
 // GetLatestNames retrieves the latest name document.
 func (r *MongoRepository) GetLatestNames(ctx context.Context) (string, error) {
 	res, err := queryLatest[string](ctx, r.client, "name")
