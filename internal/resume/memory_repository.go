@@ -13,6 +13,7 @@ type MemoryRepository struct {
 	Name              string
 	ExperienceSummary string
 	Links             []*LinkItem
+	PersonalSummary   []*PersonalSummaryItem
 	Skills            []string
 	Summaries         []string
 	Titles            string
@@ -84,6 +85,17 @@ func (m *MemoryRepository) GetLatestLinks(ctx context.Context) ([]*LinkItem, err
 		return nil, ErrNotFound
 	}
 	return m.Links, nil
+}
+
+// GetLatestPersonalSummary returns the in-memory personal summary or ErrNotFound.
+func (m *MemoryRepository) GetLatestPersonalSummary(ctx context.Context) ([]*PersonalSummaryItem, error) {
+	if err := m.checkErr(ctx); err != nil {
+		return nil, err
+	}
+	if m.PersonalSummary == nil {
+		return nil, ErrNotFound
+	}
+	return m.PersonalSummary, nil
 }
 
 // GetLatestNames returns the in-memory name or ErrNotFound.

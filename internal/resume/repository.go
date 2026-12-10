@@ -21,6 +21,8 @@ type Repository interface {
 	GetLatestExperienceSummary(context.Context) (string, error)
 	// GetLatestLinks retrieves the latest links document.
 	GetLatestLinks(context.Context) ([]*LinkItem, error)
+	// GetLatestPersonalSummary retrieves the latest personal summary document.
+	GetLatestPersonalSummary(context.Context) ([]*PersonalSummaryItem, error)
 	// GetLatestNames retrieves the latest name document.
 	GetLatestNames(context.Context) (string, error)
 	// GetLatestSkills retrieves the latest skills document.

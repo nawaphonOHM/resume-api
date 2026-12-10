@@ -33,6 +33,8 @@ func assertRepoErrorMore(t *testing.T, ctx context.Context, repo *MemoryReposito
 	assertExpectedError(t, err2, expected)
 	_, err3 := repo.GetLatestTitles(ctx)
 	assertExpectedError(t, err3, expected)
+	_, err4 := repo.GetLatestPersonalSummary(ctx)
+	assertExpectedError(t, err4, expected)
 }
 
 func verifyAllRepoErrors(t *testing.T, ctx context.Context, repo *MemoryRepository, expected error) {
@@ -78,16 +80,19 @@ func testPositiveSecond(t *testing.T, ctx context.Context, repo *MemoryRepositor
 	assertNoError(t, err2)
 	_, err3 := repo.GetLatestTitles(ctx)
 	assertNoError(t, err3)
+	_, err4 := repo.GetLatestPersonalSummary(ctx)
+	assertNoError(t, err4)
 }
 
 func TestMemoryRepository_Positive(t *testing.T) {
 	repo := &MemoryRepository{
-		Details:    &Details{Email: "me@example.com"},
-		Education:  &Education{Degree: "B.Sc."},
-		Experience: []*ExperienceItem{{Company: "Acme"}},
-		Links:      []*LinkItem{{Label: "Web"}},
-		Name:       "Jane Doe",
-		Titles:     "Lead Engineer",
+		Details:         &Details{Email: "me@example.com"},
+		Education:       &Education{Degree: "B.Sc."},
+		Experience:      []*ExperienceItem{{Company: "Acme"}},
+		Links:           []*LinkItem{{Label: "Web"}},
+		PersonalSummary: []*PersonalSummaryItem{{Title: "About", Detail: "Engineer", OrderNumber: 1}},
+		Name:            "Jane Doe",
+		Titles:          "Lead Engineer",
 	}
 	ctx := context.Background()
 	testPositiveFirst(t, ctx, repo)

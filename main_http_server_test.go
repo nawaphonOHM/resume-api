@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -15,6 +16,27 @@ const (
 	httpTestHelperEnv = "RESUME_API_HTTP_TEST_HELPER"
 	httpTestDataEnv   = "RESUME_API_HTTP_TEST_DATA"
 )
+
+var httpTestRepositoryFactories = map[string]func() *resume.MemoryRepository{
+	"empty-personal-summary": func() *resume.MemoryRepository {
+		return &resume.MemoryRepository{
+			PersonalSummary: make([]*resume.PersonalSummaryItem, 0),
+		}
+	},
+	"error": func() *resume.MemoryRepository {
+		return &resume.MemoryRepository{Err: errors.New("HTTP test repository error")}
+	},
+	"populated": func() *resume.MemoryRepository {
+		return &resume.MemoryRepository{
+			Details:           &resume.Details{Email: "http-test@example.com"},
+			Experience:        []*resume.ExperienceItem{{Company: "Acme", Role: "Engineer"}},
+			ExperienceSummary: "Experienced engineer",
+			PersonalSummary: []*resume.PersonalSummaryItem{{
+				Title: "Introduction", Detail: "HTTP test summary", OrderNumber: 1,
+			}},
+		}
+	},
+}
 
 type whateverHTTPTestServer struct {
 	url     string
@@ -39,14 +61,11 @@ func runWhateverHTTPTestServer() error {
 }
 
 func httpTestRepository() *resume.MemoryRepository {
-	if os.Getenv(httpTestDataEnv) != "populated" {
+	factory, ok := httpTestRepositoryFactories[os.Getenv(httpTestDataEnv)]
+	if !ok {
 		return &resume.MemoryRepository{}
 	}
-	return &resume.MemoryRepository{
-		Details:           &resume.Details{Email: "http-test@example.com"},
-		Experience:        []*resume.ExperienceItem{{Company: "Acme", Role: "Engineer"}},
-		ExperienceSummary: "Experienced engineer",
-	}
+	return factory()
 }
 
 func startWhateverHTTPTestServer(t *testing.T, data string) *whateverHTTPTestServer {

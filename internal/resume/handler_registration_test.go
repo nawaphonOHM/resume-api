@@ -51,7 +51,7 @@ func verifyAllRegistrationMethods(t *testing.T, registrations []*rest.RRestAPIRe
 func verifyRegistrationPaths(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
 	verifyChildPaths(t, registrations[0], []string{
-		"/details", "/educations", "/links", "/names", "/skills", "/summaries", "/titles",
+		"/details", "/educations", "/links", "/names", "/personal_summary", "/skills", "/summaries", "/titles",
 	})
 	verifyChildPaths(t, registrations[1], []string{"", "/summary"})
 }

@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	expectedTotalRoutes       = 9
-	expectedGeneralRouteCount = 7
+	expectedTotalRoutes       = 10
+	expectedGeneralRouteCount = 8
 	expectedExperienceRoutes  = 2
 )
 

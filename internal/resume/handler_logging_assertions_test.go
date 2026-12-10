@@ -76,6 +76,7 @@ func successfulMemoryRepository() *MemoryRepository {
 		Experience:        make([]*ExperienceItem, 0),
 		ExperienceSummary: "experience summary",
 		Links:             make([]*LinkItem, 0),
+		PersonalSummary:   make([]*PersonalSummaryItem, 0),
 		Name:              "name",
 		Titles:            "title",
 		Skills:            []string{"Go"},
