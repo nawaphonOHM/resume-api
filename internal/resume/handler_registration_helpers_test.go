@@ -14,10 +14,10 @@ func verifyRegistrationPrefix(t *testing.T, registration *rest.RRestAPIRegistrat
 	}
 }
 
-func verifyRegistrationVersion(t *testing.T, registration *rest.RRestAPIRegistration) {
+func verifyRegistrationVersion(t *testing.T, registration *rest.RRestAPIRegistration, expected int) {
 	t.Helper()
-	if registration.Version != 1 {
-		t.Fatalf("unexpected route version: %d", registration.Version)
+	if int(registration.Version) != expected {
+		t.Fatalf("expected route version %d, got %d", expected, registration.Version)
 	}
 }
 
@@ -28,11 +28,21 @@ func verifyRegistrationRouteCount(t *testing.T, registration *rest.RRestAPIRegis
 	}
 }
 
-func assertUniqueRegistrationPathCount(t *testing.T, seen map[string]struct{}) {
+func assertUniqueRegistrationPathCount(t *testing.T, count int) {
 	t.Helper()
-	if len(seen) != expectedTotalRoutes {
-		t.Fatalf("expected %d unique route paths, got %d", expectedTotalRoutes, len(seen))
+	if count != expectedTotalRoutes {
+		t.Fatalf("expected %d unique route paths, got %d", expectedTotalRoutes, count)
 	}
+}
+
+func verifySummaryRouteHandlers(t *testing.T, registrations []*rest.RRestAPIRegistration, handler *Handler) {
+	t.Helper()
+	verifyRouteHandler(
+		t, findRouteAPI(registrations, versionedRoute{version: 1, path: "/summaries"}), handler.GetSummaries,
+	)
+	verifyRouteHandler(
+		t, findRouteAPI(registrations, versionedRoute{version: 2, path: "/summaries"}), handler.GetPersonalSummary,
+	)
 }
 
 func verifyExperienceRouteHandlers(

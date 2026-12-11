@@ -39,13 +39,27 @@ func TestHandler_GetSkills_InternalError(t *testing.T) {
 	assertStatus(t, h.GetSkills(nil), http.StatusInternalServerError)
 }
 
-func findRouteAPI(registrations []*rest.RRestAPIRegistration, path string) *rest.ExportableAPI {
+func findRouteAPI(registrations []*rest.RRestAPIRegistration, route versionedRoute) *rest.ExportableAPI {
 	for _, registration := range registrations {
-		if api := findRegistrationRouteAPI(registration, path); api != nil {
+		if api := findVersionedRegistrationRouteAPI(registration, route); api != nil {
 			return api
 		}
 	}
 	return nil
+}
+
+func findVersionedRegistrationRouteAPI(
+	registration *rest.RRestAPIRegistration, route versionedRoute,
+) *rest.ExportableAPI {
+	if int(registration.Version) != route.version {
+		return nil
+	}
+	return findRegistrationRouteAPI(registration, route.path)
+}
+
+type versionedRoute struct {
+	path    string
+	version int
 }
 
 func findRegistrationRouteAPI(registration *rest.RRestAPIRegistration, path string) *rest.ExportableAPI {
@@ -57,11 +71,13 @@ func findRegistrationRouteAPI(registration *rest.RRestAPIRegistration, path stri
 	return nil
 }
 
-func verifyRoutePayload(t *testing.T, registrations []*rest.RRestAPIRegistration, path string, expected []string) {
+func verifyRoutePayload(
+	t *testing.T, registrations []*rest.RRestAPIRegistration, route versionedRoute, expected []string,
+) {
 	t.Helper()
-	api := findRouteAPI(registrations, path)
+	api := findRouteAPI(registrations, route)
 	if api == nil {
-		t.Fatalf("missing %s route", path)
+		t.Fatalf("missing %s route", route.path)
 	}
 	assertJSONData(t, api.Handler(nil), expected)
 }
@@ -71,6 +87,6 @@ func TestHandler_Routes_SummariesAndSkills(t *testing.T) {
 	skills := []string{"Go", "MongoDB"}
 	repo := &MemoryRepository{Summaries: sums, Skills: skills}
 	reg := Routes(NewHandler(NewService(repo)))
-	verifyRoutePayload(t, reg, "/summaries", sums)
-	verifyRoutePayload(t, reg, "/skills", skills)
+	verifyRoutePayload(t, reg, versionedRoute{version: 1, path: "/summaries"}, sums)
+	verifyRoutePayload(t, reg, versionedRoute{version: 1, path: "/skills"}, skills)
 }

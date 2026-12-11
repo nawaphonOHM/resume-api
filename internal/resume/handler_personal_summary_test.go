@@ -26,10 +26,13 @@ func TestHandler_GetPersonalSummary(t *testing.T) {
 func TestHandler_Routes_PersonalSummary(t *testing.T) {
 	expected := []*PersonalSummaryItem{{Title: "Introduction", Detail: "First detail", OrderNumber: 1}}
 	registrations := Routes(NewHandler(NewService(&MemoryRepository{PersonalSummary: expected})))
-	api := findRouteAPI(registrations, "/personal_summary")
+	api := findRouteAPI(registrations, versionedRoute{version: 2, path: "/summaries"})
 	if api == nil {
-		t.Fatal("missing /personal_summary route")
+		t.Fatal("missing v2 /summaries route")
 	}
 	verifyRouteMethod(t, api)
 	assertJSONData(t, api.Handler(nil), expected)
+	if oldRoute := findRouteAPI(registrations, versionedRoute{version: 1, path: "/personal_summary"}); oldRoute != nil {
+		t.Fatal("unexpected v1 /personal_summary route")
+	}
 }
