@@ -9,9 +9,11 @@ import (
 )
 
 const (
-	expectedTotalRoutes       = 10
-	expectedGeneralRouteCount = 8
-	expectedExperienceRoutes  = 2
+	expectedTotalRoutes            = 10
+	expectedRegistrationGroupCount = 3
+	expectedGeneralRouteCount      = 7
+	expectedExperienceRoutes       = 2
+	expectedPersonalSummaryRoutes  = 1
 )
 
 func TestHandler_GetDetails(t *testing.T) {
@@ -52,7 +54,7 @@ func TestHandler_GetExperienceSummary(t *testing.T) {
 func TestHandler_Routes_ExperienceSummary(t *testing.T) {
 	const expected = "Experienced backend engineer"
 	reg := Routes(NewHandler(NewService(&MemoryRepository{ExperienceSummary: expected})))
-	api := findRouteAPI(reg, "/experiences/summary")
+	api := findRouteAPI(reg, versionedRoute{version: 1, path: "/experiences/summary"})
 	if api == nil {
 		t.Fatal("missing /experiences/summary route")
 	}

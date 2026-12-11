@@ -16,7 +16,6 @@ func Routes(h *Handler) []*rest.RRestAPIRegistration {
 				{Path: "/educations", Method: rest.GET, Handler: h.GetEducations},
 				{Path: "/links", Method: rest.GET, Handler: h.GetLinks},
 				{Path: "/names", Method: rest.GET, Handler: h.GetNames},
-				{Path: "/personal_summary", Method: rest.GET, Handler: h.GetPersonalSummary},
 				{Path: "/skills", Method: rest.GET, Handler: h.GetSkills},
 				{Path: "/summaries", Method: rest.GET, Handler: h.GetSummaries},
 				{Path: "/titles", Method: rest.GET, Handler: h.GetTitles},
@@ -28,6 +27,13 @@ func Routes(h *Handler) []*rest.RRestAPIRegistration {
 			Apis: []*rest.ExportableAPI{
 				{Path: "", Method: rest.GET, Handler: h.GetExperiences},
 				{Path: "/summary", Method: rest.GET, Handler: h.GetExperienceSummary},
+			},
+		},
+		{
+			Prefix:  "",
+			Version: 2,
+			Apis: []*rest.ExportableAPI{
+				{Path: "/summaries", Method: rest.GET, Handler: h.GetPersonalSummary},
 			},
 		},
 	}

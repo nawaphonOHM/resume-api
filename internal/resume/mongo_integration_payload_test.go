@@ -20,7 +20,7 @@ func checkNonEmptyString(t *testing.T, field, value string) {
 
 func getRoute(t *testing.T, registrations []*rest.RRestAPIRegistration, path string) *rest.ExportableAPI {
 	t.Helper()
-	api := findRouteAPI(registrations, path)
+	api := findRouteAPI(registrations, versionedRoute{version: 1, path: path})
 	if api == nil {
 		t.Fatalf("route %s not found", path)
 	}

@@ -8,7 +8,7 @@ import (
 	"github.com/nawaphonOHM/resume-api/internal/resume"
 )
 
-const personalSummaryHTTPPath = "/api/v1/personal_summary"
+const personalSummaryHTTPPath = "/api/v2/summaries"
 
 func TestPersonalSummaryRouteOverHTTP(t *testing.T) {
 	t.Run("populated repository", func(t *testing.T) {

@@ -8,9 +8,11 @@ import (
 )
 
 const (
-	expectedTotalRoutes       = 10
-	expectedGeneralRouteCount = 8
-	expectedExperienceRoutes  = 2
+	expectedTotalRoutes            = 10
+	expectedRegistrationGroupCount = 3
+	expectedGeneralRouteCount      = 7
+	expectedExperienceRoutes       = 2
+	expectedPersonalSummaryRoutes  = 1
 )
 
 func assertBlueprintApis(t *testing.T, bp *rest.BluePrint, expected []*rest.RRestAPIRegistration) {
@@ -48,15 +50,19 @@ func TestInitRoutes(t *testing.T) {
 	routes := initRoutes(nil)
 	assertRouteGroupCount(t, routes)
 	assertRouteGroup(t, routes[0], "", expectedGeneralRouteCount)
+	assertRouteVersion(t, routes[0], 1)
 	assertRouteGroup(t, routes[1], "/experiences", expectedExperienceRoutes)
+	assertRouteVersion(t, routes[1], 1)
+	assertRouteGroup(t, routes[2], "", expectedPersonalSummaryRoutes)
+	assertRouteVersion(t, routes[2], 2)
 	assertTotalRouteCount(t, routes)
 	assertBlueprintApis(t, buildBlueprint(routes), routes)
 }
 
 func assertRouteGroupCount(t *testing.T, routes []*rest.RRestAPIRegistration) {
 	t.Helper()
-	if len(routes) != 2 {
-		t.Fatalf("expected 2 route registrations, got %d", len(routes))
+	if len(routes) != expectedRegistrationGroupCount {
+		t.Fatalf("expected %d route registrations, got %d", expectedRegistrationGroupCount, len(routes))
 	}
 }
 
@@ -71,7 +77,14 @@ func assertRouteGroup(t *testing.T, route *rest.RRestAPIRegistration, prefix str
 }
 
 func hasExpectedRouteIdentity(route *rest.RRestAPIRegistration, prefix string) bool {
-	return route.Version == 1 && string(route.Prefix) == prefix
+	return string(route.Prefix) == prefix
+}
+
+func assertRouteVersion(t *testing.T, route *rest.RRestAPIRegistration, expected int) {
+	t.Helper()
+	if int(route.Version) != expected {
+		t.Fatalf("expected route version %d, got %d", expected, route.Version)
+	}
 }
 
 func assertTotalRouteCount(t *testing.T, routes []*rest.RRestAPIRegistration) {
