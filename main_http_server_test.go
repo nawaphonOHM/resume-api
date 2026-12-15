@@ -31,6 +31,7 @@ var httpTestRepositoryFactories = map[string]func() *resume.MemoryRepository{
 			Details:           &resume.Details{Email: "http-test@example.com"},
 			Experience:        []*resume.ExperienceItem{{Company: "Acme", Role: "Engineer"}},
 			ExperienceSummary: "Experienced engineer",
+			Summaries:         []string{"Experienced engineer"},
 			PersonalSummary: []*resume.PersonalSummaryItem{{
 				Title: "Introduction", Detail: "HTTP test summary", OrderNumber: 1,
 			}},

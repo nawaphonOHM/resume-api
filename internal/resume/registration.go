@@ -2,22 +2,33 @@
 package resume
 
 import (
+	"time"
+
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
 
 // Routes returns the route registrations for resume API version 1.
 func Routes(h *Handler) []*rest.RRestAPIRegistration {
+	detailsDeprecationDate := time.Date(2026, time.December, 7, 19, 22, 0, 0, time.UTC)
+	summariesDeprecationDate := time.Date(2026, time.December, 11, 18, 39, 0, 0, time.UTC)
 	return []*rest.RRestAPIRegistration{
 		{
 			Prefix:  "",
 			Version: 1,
 			Apis: []*rest.ExportableAPI{
-				{Path: "/details", Method: rest.GET, Handler: h.GetDetails},
+				{
+					Path: "/details", Method: rest.GET, Handler: h.GetDetails,
+					IsDeprecated: true, DeprecationDate: &detailsDeprecationDate,
+				},
 				{Path: "/educations", Method: rest.GET, Handler: h.GetEducations},
 				{Path: "/links", Method: rest.GET, Handler: h.GetLinks},
 				{Path: "/names", Method: rest.GET, Handler: h.GetNames},
 				{Path: "/skills", Method: rest.GET, Handler: h.GetSkills},
-				{Path: "/summaries", Method: rest.GET, Handler: h.GetSummaries},
+				{
+					Path: "/summaries", Method: rest.GET, Handler: h.GetSummaries,
+					IsDeprecated: true, DeprecationDate: &summariesDeprecationDate,
+					DeprecationLink: "/api/v2/summaries",
+				},
 				{Path: "/titles", Method: rest.GET, Handler: h.GetTitles},
 			},
 		},
