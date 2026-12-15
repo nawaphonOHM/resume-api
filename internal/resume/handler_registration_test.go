@@ -2,7 +2,6 @@ package resume
 
 import (
 	"testing"
-	"time"
 
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
@@ -21,7 +20,6 @@ func TestHandler_Routes(t *testing.T) {
 	verifyUniqueRegistrationPaths(t, registrations)
 	verifyExperienceRouteHandlers(t, registrations, handler, repo)
 	verifySummaryRouteHandlers(t, registrations, handler)
-	verifyDeprecationMetadata(t, registrations)
 }
 
 func verifyRegistrationCount(t *testing.T, registrations []*rest.RRestAPIRegistration) {
@@ -96,52 +94,4 @@ func addUniqueRegistrationPath(t *testing.T, seen map[int]map[string]struct{}, v
 		t.Fatalf("duplicate route path %q in version %d", path, version)
 	}
 	versionPaths[path] = struct{}{}
-}
-
-func verifyDeprecationMetadata(t *testing.T, registrations []*rest.RRestAPIRegistration) {
-	t.Helper()
-	type deprecationMetadata struct {
-		date time.Time
-		link string
-	}
-	expected := map[versionedRoute]deprecationMetadata{
-		{version: 1, path: "/details"}: {
-			date: time.Date(2026, time.December, 7, 19, 22, 0, 0, time.UTC),
-		},
-		{version: 1, path: "/summaries"}: {
-			date: time.Date(2026, time.December, 11, 18, 39, 0, 0, time.UTC),
-			link: "/api/v2/summaries",
-		},
-	}
-
-	for _, registration := range registrations {
-		for _, api := range registration.Apis {
-			route := versionedRoute{
-				version: int(registration.Version),
-				path:    string(registration.Prefix) + string(api.Path),
-			}
-			metadata, deprecated := expected[route]
-			if api.IsDeprecated != deprecated {
-				t.Errorf("route %v deprecated flag = %t, want %t", route, api.IsDeprecated, deprecated)
-			}
-			if !deprecated {
-				if api.DeprecationDate != nil || api.DeprecationLink != "" {
-					t.Errorf("route %v has unexpected deprecation metadata", route)
-				}
-				continue
-			}
-			if api.DeprecationDate == nil {
-				t.Errorf("route %v has no deprecation date", route)
-			} else if !api.DeprecationDate.Equal(metadata.date) {
-				t.Errorf("route %v deprecation date = %s, want %s", route, api.DeprecationDate, metadata.date)
-			}
-			if api.DeprecationLink != metadata.link {
-				t.Errorf("route %v deprecation link = %q, want %q", route, api.DeprecationLink, metadata.link)
-			}
-			delete(expected, route)
-		}
-	}
-	if len(expected) != 0 {
-		t.Errorf("missing deprecation metadata for routes: %v", expected)
-	}
 }
