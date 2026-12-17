@@ -46,7 +46,7 @@ func TestHandler_GetSkillsV2(t *testing.T) {
 	assertJSONData(t, h.GetSkillsV2(nil), expected)
 	repo.SkillsV2 = nil
 	assertStatus(t, h.GetSkillsV2(nil), http.StatusNotFound)
-	repo.SkillsV2 = []string{}
+	repo.SkillsV2 = make([]string, 0)
 	assertStatus(t, h.GetSkillsV2(nil), http.StatusNotFound)
 }
 

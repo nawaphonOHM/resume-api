@@ -24,7 +24,7 @@ var httpTestRepositoryFactories = map[string]func() *resume.MemoryRepository{
 		}
 	},
 	"empty-skills": func() *resume.MemoryRepository {
-		return &resume.MemoryRepository{Skills: []string{}, SkillsV2: []string{}}
+		return &resume.MemoryRepository{Skills: make([]string, 0), SkillsV2: make([]string, 0)}
 	},
 	"error": func() *resume.MemoryRepository {
 		return &resume.MemoryRepository{Err: errors.New("HTTP test repository error")}

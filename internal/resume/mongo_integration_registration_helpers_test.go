@@ -3,18 +3,16 @@
 package resume
 
 import (
-	"net/http"
+	"strconv"
 	"testing"
 
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
 
-const expectedMongoIntegrationRouteCount = 11
-
-type registeredMongoRoute struct {
-	version int
-	path    string
-}
+const (
+	expectedMongoIntegrationRouteCount = 11
+	expectedMongoIntegrationGroupCount = 3
+)
 
 func verifyRouteAPI(t *testing.T, api *rest.ExportableAPI, path string) {
 	t.Helper()
@@ -28,8 +26,8 @@ func verifyRouteAPI(t *testing.T, api *rest.ExportableAPI, path string) {
 
 func verifyRoutesHeader(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	if len(registrations) != 3 {
-		t.Fatalf("expected 3 route registrations, got %d", len(registrations))
+	if len(registrations) != expectedMongoIntegrationGroupCount {
+		t.Fatalf("expected %d route registrations, got %d", expectedMongoIntegrationGroupCount, len(registrations))
 	}
 	verifyRouteRegistration(t, registrations[0], "", 1)
 	verifyRouteRegistration(t, registrations[1], "/experiences", 1)
@@ -55,7 +53,7 @@ func verifyRoutesAPIs(t *testing.T, registrations []*rest.RRestAPIRegistration) 
 		{"", "/summary"},
 		{"/skills", "/summaries"},
 	}
-	seenPaths := make(map[registeredMongoRoute]struct{}, expectedMongoIntegrationRouteCount)
+	seenPaths := make(map[string]struct{}, expectedMongoIntegrationRouteCount)
 	for group, registration := range registrations {
 		verifyRegistrationAPIs(t, registration, pathsByGroup[group], seenPaths)
 	}
@@ -63,7 +61,7 @@ func verifyRoutesAPIs(t *testing.T, registrations []*rest.RRestAPIRegistration) 
 }
 func verifyRegistrationAPIs(
 	t *testing.T, registration *rest.RRestAPIRegistration, expected []string,
-	seenPaths map[registeredMongoRoute]struct{},
+	seenPaths map[string]struct{},
 ) {
 	t.Helper()
 	if len(registration.Apis) != len(expected) {
@@ -76,43 +74,19 @@ func verifyRegistrationAPIs(
 }
 
 func addUniqueMongoRoutePath(
-	t *testing.T, seenPaths map[registeredMongoRoute]struct{}, version int, path string,
+	t *testing.T, seenPaths map[string]struct{}, version int, path string,
 ) {
 	t.Helper()
-	route := registeredMongoRoute{version: version, path: path}
+	route := strconv.Itoa(version) + ":" + path
 	if _, exists := seenPaths[route]; exists {
 		t.Fatalf("duplicate route path %q in version %d", path, version)
 	}
 	seenPaths[route] = struct{}{}
 }
 
-func verifyUniqueMongoRouteCount(t *testing.T, seenPaths map[registeredMongoRoute]struct{}) {
+func verifyUniqueMongoRouteCount(t *testing.T, seenPaths map[string]struct{}) {
 	t.Helper()
 	if len(seenPaths) != expectedMongoIntegrationRouteCount {
 		t.Fatalf("expected %d unique route paths, got %d", expectedMongoIntegrationRouteCount, len(seenPaths))
-	}
-}
-
-func verifyEndpointStatus(t *testing.T, api *rest.ExportableAPI) {
-	t.Helper()
-	resp := api.Handler(nil)
-	if resp.StatusCode() != http.StatusOK {
-		t.Fatalf("endpoint %s returned unexpected status: %d", api.Path, resp.StatusCode())
-	}
-}
-
-func isV2SkillsRoute(registration *rest.RRestAPIRegistration, api *rest.ExportableAPI) bool {
-	return registration.Version == 2 && string(api.Path) == "/skills"
-}
-
-func verifyRegisteredEndpoints(t *testing.T, registrations []*rest.RRestAPIRegistration) {
-	t.Helper()
-	for _, registration := range registrations {
-		for _, api := range registration.Apis {
-			if isV2SkillsRoute(registration, api) {
-				continue
-			}
-			verifyEndpointStatus(t, api)
-		}
 	}
 }

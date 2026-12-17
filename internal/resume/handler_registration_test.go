@@ -13,14 +13,19 @@ func TestHandler_Routes(t *testing.T) {
 	}
 	handler := NewHandler(NewService(repo))
 	registrations := Routes(handler)
+	verifyRegistrationStructure(t, registrations)
+	verifyExperienceRouteHandlers(t, registrations, handler, repo)
+	verifySummaryRouteHandlers(t, registrations, handler)
+	verifySkillsRouteHandlers(t, registrations, handler)
+}
+
+func verifyRegistrationStructure(t *testing.T, registrations []*rest.RRestAPIRegistration) {
+	t.Helper()
 	verifyRegistrationCount(t, registrations)
 	verifyRegistrationGroups(t, registrations)
 	verifyAllRegistrationMethods(t, registrations)
 	verifyRegistrationPaths(t, registrations)
 	verifyUniqueRegistrationPaths(t, registrations)
-	verifyExperienceRouteHandlers(t, registrations, handler, repo)
-	verifySummaryRouteHandlers(t, registrations, handler)
-	verifySkillsRouteHandlers(t, registrations, handler)
 }
 
 func verifyRegistrationCount(t *testing.T, registrations []*rest.RRestAPIRegistration) {

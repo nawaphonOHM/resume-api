@@ -19,15 +19,7 @@ func (m *MemoryRepository) GetSkillsByVersion(ctx context.Context, version int32
 	if err := m.checkErr(ctx); err != nil {
 		return nil, err
 	}
-	var skills []string
-	switch version {
-	case 1:
-		skills = m.Skills
-	case 2:
-		skills = m.SkillsV2
-	default:
-		return nil, ErrNotFound
-	}
+	skills := map[int32][]string{1: m.Skills, 2: m.SkillsV2}[version]
 	if skills == nil {
 		return nil, ErrNotFound
 	}
