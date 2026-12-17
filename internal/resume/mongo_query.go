@@ -57,6 +57,21 @@ func fetchCursor(ctx context.Context, client *mongodb.Client, name string) (curs
 	return coll.Aggregate(ctx, pipeline)
 }
 
+func fetchCursorByVersion(ctx context.Context, client *mongodb.Client, name string, version int32) (cursor, error) {
+	if client == nil {
+		return nil, mongodb.ErrNilClient
+	}
+	coll := client.Collection(name)
+	if coll == nil {
+		return nil, mongodb.ErrNilClient
+	}
+	pipeline := []map[string]any{
+		{"$match": map[string]any{"version": version}},
+		{"$limit": 1},
+	}
+	return coll.Aggregate(ctx, pipeline)
+}
+
 func decodeCursor[T any](ctx context.Context, cur cursor, collection string, logError handlerLogFunc) (*T, error) {
 	defer closeCursor(ctx, cur, collection, logError)
 	if err := advanceCursor(ctx, cur); err != nil {
@@ -71,6 +86,14 @@ func decodeCursor[T any](ctx context.Context, cur cursor, collection string, log
 
 func queryLatest[T any](ctx context.Context, client *mongodb.Client, name string) (*T, error) {
 	cur, err := fetchCursor(ctx, client, name)
+	if err != nil {
+		return nil, fmt.Errorf("aggregate collection %q: %w", name, err)
+	}
+	return decodeCursor[T](ctx, cur, name, logging.ErrorContext)
+}
+
+func queryByVersion[T any](ctx context.Context, client *mongodb.Client, name string, version int32) (*T, error) {
+	cur, err := fetchCursorByVersion(ctx, client, name, version)
 	if err != nil {
 		return nil, fmt.Errorf("aggregate collection %q: %w", name, err)
 	}

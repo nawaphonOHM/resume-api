@@ -45,6 +45,16 @@ func verifySummaryRouteHandlers(t *testing.T, registrations []*rest.RRestAPIRegi
 	)
 }
 
+func verifySkillsRouteHandlers(t *testing.T, registrations []*rest.RRestAPIRegistration, handler *Handler) {
+	t.Helper()
+	verifyRouteHandler(
+		t, findRouteAPI(registrations, versionedRoute{version: 1, path: "/skills"}), handler.GetSkills,
+	)
+	verifyRouteHandler(
+		t, findRouteAPI(registrations, versionedRoute{version: 2, path: "/skills"}), handler.GetSkillsV2,
+	)
+}
+
 func verifyExperienceRouteHandlers(
 	t *testing.T, registrations []*rest.RRestAPIRegistration, handler *Handler, repo *MemoryRepository,
 ) {

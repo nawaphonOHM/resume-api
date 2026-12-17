@@ -8,11 +8,11 @@ import (
 )
 
 const (
-	expectedTotalRoutes            = 10
+	expectedTotalRoutes            = 11
 	expectedRegistrationGroupCount = 3
 	expectedGeneralRouteCount      = 7
 	expectedExperienceRoutes       = 2
-	expectedPersonalSummaryRoutes  = 1
+	expectedVersion2RouteCount     = 2
 )
 
 func assertBlueprintApis(t *testing.T, bp *rest.BluePrint, expected []*rest.RRestAPIRegistration) {
@@ -53,7 +53,7 @@ func TestInitRoutes(t *testing.T) {
 	assertRouteVersion(t, routes[0], 1)
 	assertRouteGroup(t, routes[1], "/experiences", expectedExperienceRoutes)
 	assertRouteVersion(t, routes[1], 1)
-	assertRouteGroup(t, routes[2], "", expectedPersonalSummaryRoutes)
+	assertRouteGroup(t, routes[2], "", expectedVersion2RouteCount)
 	assertRouteVersion(t, routes[2], 2)
 	assertTotalRouteCount(t, routes)
 	assertBlueprintApis(t, buildBlueprint(routes), routes)

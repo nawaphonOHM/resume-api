@@ -15,3 +15,12 @@ func (h *Handler) GetSkills(requestCtx rest.Context) rest.Response {
 	}
 	return rest.OK(data)
 }
+
+// GetSkillsV2 handles GET /v2/skills.
+func (h *Handler) GetSkillsV2(requestCtx rest.Context) rest.Response {
+	data, err := h.service.GetSkillsV2(context.Background())
+	if err != nil {
+		return h.mapError(requestCtx, "get_skills", err)
+	}
+	return rest.OK(data)
+}

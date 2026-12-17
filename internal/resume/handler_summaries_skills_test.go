@@ -39,6 +39,23 @@ func TestHandler_GetSkills_InternalError(t *testing.T) {
 	assertStatus(t, h.GetSkills(nil), http.StatusInternalServerError)
 }
 
+func TestHandler_GetSkillsV2(t *testing.T) {
+	expected := []string{"Rust", "PostgreSQL", "Cloud Native"}
+	repo := &MemoryRepository{Skills: []string{"Go"}, SkillsV2: expected}
+	h := NewHandler(NewService(repo))
+	assertJSONData(t, h.GetSkillsV2(nil), expected)
+	repo.SkillsV2 = nil
+	assertStatus(t, h.GetSkillsV2(nil), http.StatusNotFound)
+	repo.SkillsV2 = make([]string, 0)
+	assertStatus(t, h.GetSkillsV2(nil), http.StatusNotFound)
+}
+
+func TestHandler_GetSkillsV2_InternalError(t *testing.T) {
+	repo := &MemoryRepository{Err: errors.New("skills db error")}
+	h := NewHandler(NewService(repo))
+	assertStatus(t, h.GetSkillsV2(nil), http.StatusInternalServerError)
+}
+
 func findRouteAPI(registrations []*rest.RRestAPIRegistration, route versionedRoute) *rest.ExportableAPI {
 	for _, registration := range registrations {
 		if api := findVersionedRegistrationRouteAPI(registration, route); api != nil {
@@ -85,8 +102,10 @@ func verifyRoutePayload(
 func TestHandler_Routes_SummariesAndSkills(t *testing.T) {
 	sums := []string{"Experienced backend engineer"}
 	skills := []string{"Go", "MongoDB"}
-	repo := &MemoryRepository{Summaries: sums, Skills: skills}
+	skillsV2 := []string{"Rust", "PostgreSQL"}
+	repo := &MemoryRepository{Summaries: sums, Skills: skills, SkillsV2: skillsV2}
 	reg := Routes(NewHandler(NewService(repo)))
 	verifyRoutePayload(t, reg, versionedRoute{version: 1, path: "/summaries"}, sums)
 	verifyRoutePayload(t, reg, versionedRoute{version: 1, path: "/skills"}, skills)
+	verifyRoutePayload(t, reg, versionedRoute{version: 2, path: "/skills"}, skillsV2)
 }

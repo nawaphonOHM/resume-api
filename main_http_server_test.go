@@ -23,6 +23,9 @@ var httpTestRepositoryFactories = map[string]func() *resume.MemoryRepository{
 			PersonalSummary: make([]*resume.PersonalSummaryItem, 0),
 		}
 	},
+	"empty-skills": func() *resume.MemoryRepository {
+		return &resume.MemoryRepository{Skills: make([]string, 0), SkillsV2: make([]string, 0)}
+	},
 	"error": func() *resume.MemoryRepository {
 		return &resume.MemoryRepository{Err: errors.New("HTTP test repository error")}
 	},
@@ -32,6 +35,8 @@ var httpTestRepositoryFactories = map[string]func() *resume.MemoryRepository{
 			Experience:        []*resume.ExperienceItem{{Company: "Acme", Role: "Engineer"}},
 			ExperienceSummary: "Experienced engineer",
 			Summaries:         []string{"Experienced engineer"},
+			Skills:            []string{"Go", "MongoDB"},
+			SkillsV2:          []string{"Rust", "PostgreSQL"},
 			PersonalSummary: []*resume.PersonalSummaryItem{{
 				Title: "Introduction", Detail: "HTTP test summary", OrderNumber: 1,
 			}},

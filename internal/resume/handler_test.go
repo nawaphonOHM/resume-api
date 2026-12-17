@@ -9,11 +9,11 @@ import (
 )
 
 const (
-	expectedTotalRoutes            = 10
+	expectedTotalRoutes            = 11
 	expectedRegistrationGroupCount = 3
 	expectedGeneralRouteCount      = 7
 	expectedExperienceRoutes       = 2
-	expectedPersonalSummaryRoutes  = 1
+	expectedVersion2RouteCount     = 2
 )
 
 func TestHandler_GetDetails(t *testing.T) {
