@@ -5,9 +5,18 @@ import (
 	"context"
 )
 
-// GetSkills retrieves the latest skills list.
+// GetSkills retrieves the version 1 skills list.
 func (s *resumeService) GetSkills(ctx context.Context) ([]string, error) {
-	res, err := s.repo.GetLatestSkills(ctx)
+	return s.getSkillsByVersion(ctx, 1)
+}
+
+// GetSkillsV2 retrieves the version 2 skills list.
+func (s *resumeService) GetSkillsV2(ctx context.Context) ([]string, error) {
+	return s.getSkillsByVersion(ctx, 2)
+}
+
+func (s *resumeService) getSkillsByVersion(ctx context.Context, version int32) ([]string, error) {
+	res, err := s.repo.GetSkillsByVersion(ctx, version)
 	if err != nil {
 		return nil, err
 	}

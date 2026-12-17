@@ -156,7 +156,7 @@ The application is configured through environment variables prefixed with `OHM99
       }
       ```
     - An empty `data` array is valid; a missing document returns 404.
-- `GET /v1/skills`: Retrieve the latest skills list.
+- `GET /api/v1/skills`: Retrieve the skills list from the `skill` collection document with `version: 1`.
     - **Success Response (200 OK)**:
       ```json
       {
@@ -165,8 +165,11 @@ The application is configured through environment variables prefixed with `OHM99
         "timestamp": "2026-09-28T22:00:00Z"
       }
       ```
-    - **Note**: Queries collection `"skill"` in MongoDB (shape: `{ "value": [...] }`). Returns 404 if unseeded or empty.
-- **404 for `/v1/summaries` and `/v1/skills`** (RFC 9457 Problem Details):
+    - **Note**: Queries collection `"skill"` in MongoDB (shape: `{ "version": 1, "value": [...] }`). Returns 404 if no version 1 document exists or its value is empty.
+- `GET /api/v2/skills`: Retrieve the skills list from the `skill` collection document with `version: 2`.
+    - **Success Response (200 OK)**: Uses the same success envelope and string-array payload as v1.
+    - **Note**: Queries collection `"skill"` in MongoDB (shape: `{ "version": 2, "value": [...] }`). Returns 404 if no version 2 document exists or its value is empty; it does not fall back to another version.
+- **404 for `/api/v1/summaries`, `/api/v1/skills`, and `/api/v2/skills`** (RFC 9457 Problem Details):
   ```json
   {
     "type": "about:blank",

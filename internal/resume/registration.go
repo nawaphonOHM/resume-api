@@ -59,6 +59,7 @@ func Routes(h *Handler) []*rest.RRestAPIRegistration {
 			Prefix:  "",
 			Version: 2,
 			Apis: []*rest.ExportableAPI{
+				{Path: "/skills", Method: rest.GET, Handler: h.GetSkillsV2},
 				{Path: "/summaries", Method: rest.GET, Handler: h.GetPersonalSummary},
 			},
 		},

@@ -38,12 +38,20 @@ func TestService_GetSummaries_Error(t *testing.T) {
 }
 
 func TestService_GetSkills(t *testing.T) {
-	repo := &MemoryRepository{Skills: []string{"Go", "MongoDB"}}
+	repo := &MemoryRepository{
+		Skills:   []string{"Go", "MongoDB"},
+		SkillsV2: []string{"Rust", "PostgreSQL"},
+	}
 	svc := NewService(repo)
 	res, err := svc.GetSkills(context.Background())
 	assertNoError(t, err)
 	if len(res) != 2 || res[0] != "Go" {
 		t.Fatalf("unexpected skills: %v", res)
+	}
+	res, err = svc.GetSkillsV2(context.Background())
+	assertNoError(t, err)
+	if len(res) != 2 || res[0] != "Rust" {
+		t.Fatalf("unexpected v2 skills: %v", res)
 	}
 }
 
@@ -55,6 +63,12 @@ func TestService_GetSkills_NotFound(t *testing.T) {
 	repo.Skills = nil
 	_, err = svc.GetSkills(context.Background())
 	assertNotFound(t, err)
+	repo.SkillsV2 = []string{}
+	_, err = svc.GetSkillsV2(context.Background())
+	assertNotFound(t, err)
+	repo.SkillsV2 = nil
+	_, err = svc.GetSkillsV2(context.Background())
+	assertNotFound(t, err)
 }
 
 func TestService_GetSkills_Error(t *testing.T) {
@@ -65,4 +79,18 @@ func TestService_GetSkills_Error(t *testing.T) {
 	if !errors.Is(err, dummyErr) {
 		t.Fatalf("expected dummyErr, got %v", err)
 	}
+	_, err = svc.GetSkillsV2(context.Background())
+	if !errors.Is(err, dummyErr) {
+		t.Fatalf("expected dummyErr from v2, got %v", err)
+	}
+}
+
+func TestService_GetSkills_CanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	svc := NewService(NewMemoryRepository())
+	_, err := svc.GetSkills(ctx)
+	assertExpectedError(t, err, context.Canceled)
+	_, err = svc.GetSkillsV2(ctx)
+	assertExpectedError(t, err, context.Canceled)
 }

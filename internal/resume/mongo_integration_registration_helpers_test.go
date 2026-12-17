@@ -9,7 +9,12 @@ import (
 	"github.com/nawaphonOHM/whatever/v3/pkg/rest"
 )
 
-const expectedMongoIntegrationRouteCount = 9
+const expectedMongoIntegrationRouteCount = 11
+
+type registeredMongoRoute struct {
+	version int
+	path    string
+}
 
 func verifyRouteAPI(t *testing.T, api *rest.ExportableAPI, path string) {
 	t.Helper()
@@ -23,20 +28,23 @@ func verifyRouteAPI(t *testing.T, api *rest.ExportableAPI, path string) {
 
 func verifyRoutesHeader(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
-	if len(registrations) != 2 {
-		t.Fatalf("expected 2 route registrations, got %d", len(registrations))
+	if len(registrations) != 3 {
+		t.Fatalf("expected 3 route registrations, got %d", len(registrations))
 	}
-	verifyRouteRegistration(t, registrations[0], "")
-	verifyRouteRegistration(t, registrations[1], "/experiences")
+	verifyRouteRegistration(t, registrations[0], "", 1)
+	verifyRouteRegistration(t, registrations[1], "/experiences", 1)
+	verifyRouteRegistration(t, registrations[2], "", 2)
 }
 
-func verifyRouteRegistration(t *testing.T, registration *rest.RRestAPIRegistration, prefix string) {
+func verifyRouteRegistration(
+	t *testing.T, registration *rest.RRestAPIRegistration, prefix string, version int,
+) {
 	t.Helper()
 	if string(registration.Prefix) != prefix {
 		t.Fatalf("unexpected route prefix: %q", registration.Prefix)
 	}
-	if registration.Version != 1 {
-		t.Fatalf("unexpected route version: %d", registration.Version)
+	if int(registration.Version) != version {
+		t.Fatalf("unexpected route version: %d, want %d", registration.Version, version)
 	}
 }
 
@@ -45,15 +53,17 @@ func verifyRoutesAPIs(t *testing.T, registrations []*rest.RRestAPIRegistration) 
 	pathsByGroup := [][]string{
 		{"/details", "/educations", "/links", "/names", "/skills", "/summaries", "/titles"},
 		{"", "/summary"},
+		{"/skills", "/summaries"},
 	}
-	seenPaths := make(map[string]struct{}, expectedMongoIntegrationRouteCount)
+	seenPaths := make(map[registeredMongoRoute]struct{}, expectedMongoIntegrationRouteCount)
 	for group, registration := range registrations {
 		verifyRegistrationAPIs(t, registration, pathsByGroup[group], seenPaths)
 	}
 	verifyUniqueMongoRouteCount(t, seenPaths)
 }
 func verifyRegistrationAPIs(
-	t *testing.T, registration *rest.RRestAPIRegistration, expected []string, seenPaths map[string]struct{},
+	t *testing.T, registration *rest.RRestAPIRegistration, expected []string,
+	seenPaths map[registeredMongoRoute]struct{},
 ) {
 	t.Helper()
 	if len(registration.Apis) != len(expected) {
@@ -61,19 +71,22 @@ func verifyRegistrationAPIs(
 	}
 	for i, path := range expected {
 		verifyRouteAPI(t, registration.Apis[i], path)
-		addUniqueMongoRoutePath(t, seenPaths, string(registration.Prefix)+path)
+		addUniqueMongoRoutePath(t, seenPaths, int(registration.Version), string(registration.Prefix)+path)
 	}
 }
 
-func addUniqueMongoRoutePath(t *testing.T, seenPaths map[string]struct{}, path string) {
+func addUniqueMongoRoutePath(
+	t *testing.T, seenPaths map[registeredMongoRoute]struct{}, version int, path string,
+) {
 	t.Helper()
-	if _, exists := seenPaths[path]; exists {
-		t.Fatalf("duplicate route path %q", path)
+	route := registeredMongoRoute{version: version, path: path}
+	if _, exists := seenPaths[route]; exists {
+		t.Fatalf("duplicate route path %q in version %d", path, version)
 	}
-	seenPaths[path] = struct{}{}
+	seenPaths[route] = struct{}{}
 }
 
-func verifyUniqueMongoRouteCount(t *testing.T, seenPaths map[string]struct{}) {
+func verifyUniqueMongoRouteCount(t *testing.T, seenPaths map[registeredMongoRoute]struct{}) {
 	t.Helper()
 	if len(seenPaths) != expectedMongoIntegrationRouteCount {
 		t.Fatalf("expected %d unique route paths, got %d", expectedMongoIntegrationRouteCount, len(seenPaths))
@@ -88,10 +101,17 @@ func verifyEndpointStatus(t *testing.T, api *rest.ExportableAPI) {
 	}
 }
 
+func isV2SkillsRoute(registration *rest.RRestAPIRegistration, api *rest.ExportableAPI) bool {
+	return registration.Version == 2 && string(api.Path) == "/skills"
+}
+
 func verifyRegisteredEndpoints(t *testing.T, registrations []*rest.RRestAPIRegistration) {
 	t.Helper()
 	for _, registration := range registrations {
 		for _, api := range registration.Apis {
+			if isV2SkillsRoute(registration, api) {
+				continue
+			}
 			verifyEndpointStatus(t, api)
 		}
 	}

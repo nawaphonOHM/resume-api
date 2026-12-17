@@ -20,6 +20,7 @@ func TestHandler_Routes(t *testing.T) {
 	verifyUniqueRegistrationPaths(t, registrations)
 	verifyExperienceRouteHandlers(t, registrations, handler, repo)
 	verifySummaryRouteHandlers(t, registrations, handler)
+	verifySkillsRouteHandlers(t, registrations, handler)
 }
 
 func verifyRegistrationCount(t *testing.T, registrations []*rest.RRestAPIRegistration) {
@@ -35,7 +36,7 @@ func verifyRegistrationGroups(t *testing.T, registrations []*rest.RRestAPIRegist
 	verifyRegistrationVersion(t, registrations[0], 1)
 	verifyRegistrationGroup(t, registrations[1], "/experiences", expectedExperienceRoutes)
 	verifyRegistrationVersion(t, registrations[1], 1)
-	verifyRegistrationGroup(t, registrations[2], "", expectedPersonalSummaryRoutes)
+	verifyRegistrationGroup(t, registrations[2], "", expectedVersion2RouteCount)
 	verifyRegistrationVersion(t, registrations[2], 2)
 }
 
@@ -58,7 +59,7 @@ func verifyRegistrationPaths(t *testing.T, registrations []*rest.RRestAPIRegistr
 		"/details", "/educations", "/links", "/names", "/skills", "/summaries", "/titles",
 	})
 	verifyChildPaths(t, registrations[1], []string{"", "/summary"})
-	verifyChildPaths(t, registrations[2], []string{"/summaries"})
+	verifyChildPaths(t, registrations[2], []string{"/skills", "/summaries"})
 }
 
 func verifyChildPaths(t *testing.T, registration *rest.RRestAPIRegistration, expected []string) {
