@@ -40,13 +40,13 @@ func TestHandler_GetSkills_InternalError(t *testing.T) {
 }
 
 func TestHandler_GetSkillsV2(t *testing.T) {
-	expected := []string{"Rust", "PostgreSQL", "Cloud Native"}
+	expected := []SkillItem{{URL: "spring.svg"}, {URL: "apache-kafka.svg"}, {URL: "go.svg"}}
 	repo := &MemoryRepository{Skills: []string{"Go"}, SkillsV2: expected}
 	h := NewHandler(NewService(repo))
 	assertJSONData(t, h.GetSkillsV2(nil), expected)
 	repo.SkillsV2 = nil
 	assertStatus(t, h.GetSkillsV2(nil), http.StatusNotFound)
-	repo.SkillsV2 = make([]string, 0)
+	repo.SkillsV2 = make([]SkillItem, 0)
 	assertStatus(t, h.GetSkillsV2(nil), http.StatusNotFound)
 }
 
@@ -88,8 +88,8 @@ func findRegistrationRouteAPI(registration *rest.RRestAPIRegistration, path stri
 	return nil
 }
 
-func verifyRoutePayload(
-	t *testing.T, registrations []*rest.RRestAPIRegistration, route versionedRoute, expected []string,
+func verifyRoutePayload[T any](
+	t *testing.T, registrations []*rest.RRestAPIRegistration, route versionedRoute, expected T,
 ) {
 	t.Helper()
 	api := findRouteAPI(registrations, route)
@@ -102,7 +102,7 @@ func verifyRoutePayload(
 func TestHandler_Routes_SummariesAndSkills(t *testing.T) {
 	sums := []string{"Experienced backend engineer"}
 	skills := []string{"Go", "MongoDB"}
-	skillsV2 := []string{"Rust", "PostgreSQL"}
+	skillsV2 := []SkillItem{{URL: "spring.svg"}, {URL: "go.svg"}}
 	repo := &MemoryRepository{Summaries: sums, Skills: skills, SkillsV2: skillsV2}
 	reg := Routes(NewHandler(NewService(repo)))
 	verifyRoutePayload(t, reg, versionedRoute{version: 1, path: "/summaries"}, sums)

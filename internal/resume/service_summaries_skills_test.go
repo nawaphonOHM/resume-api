@@ -48,11 +48,11 @@ func TestService_GetSkills(t *testing.T) {
 }
 
 func TestService_GetSkillsV2(t *testing.T) {
-	repo := &MemoryRepository{SkillsV2: []string{"Rust", "PostgreSQL"}}
+	repo := &MemoryRepository{SkillsV2: []SkillItem{{URL: "spring.svg"}, {URL: "go.svg"}}}
 	svc := NewService(repo)
 	res, err := svc.GetSkillsV2(context.Background())
 	assertNoError(t, err)
-	if len(res) != 2 || res[0] != "Rust" {
+	if len(res) != 2 || res[0].URL != "spring.svg" {
 		t.Fatalf("unexpected v2 skills: %v", res)
 	}
 }
@@ -68,7 +68,7 @@ func TestService_GetSkills_NotFound(t *testing.T) {
 }
 
 func TestService_GetSkillsV2_NotFound(t *testing.T) {
-	repo := &MemoryRepository{SkillsV2: make([]string, 0)}
+	repo := &MemoryRepository{SkillsV2: make([]SkillItem, 0)}
 	svc := NewService(repo)
 	_, err := svc.GetSkillsV2(context.Background())
 	assertNotFound(t, err)
