@@ -33,16 +33,8 @@ func TestMemoryRepository_Skills_Positive(t *testing.T) {
 	v1 := []string{"Go", "MongoDB"}
 	v2 := []SkillItem{{URL: "spring.svg"}, {URL: "go.svg"}}
 	repo := &MemoryRepository{Skills: v1, SkillsV2: v2}
-	v1Skills, err := repo.GetSkillsV1(context.Background())
-	assertNoError(t, err)
-	if len(v1Skills) != len(v1) || v1Skills[0] != v1[0] {
-		t.Fatalf("unexpected v1 skills: %v", v1Skills)
-	}
-	v2Skills, err := repo.GetSkillsV2(context.Background())
-	assertNoError(t, err)
-	if len(v2Skills) != len(v2) || v2Skills[0] != v2[0] || v2Skills[1] != v2[1] {
-		t.Fatalf("unexpected v2 skills: %v", v2Skills)
-	}
+	assertMemorySkillsV1(t, repo, v1)
+	assertMemorySkillsV2(t, repo, v2)
 }
 
 func TestMemoryRepository_SummariesSkills_NotFound(t *testing.T) {
@@ -50,14 +42,8 @@ func TestMemoryRepository_SummariesSkills_NotFound(t *testing.T) {
 	ctx := context.Background()
 	_, err := repo.GetLatestSummaries(ctx)
 	assertNotFound(t, err)
-	_, err = repo.GetSkillsV1(ctx)
-	assertNotFound(t, err)
-	_, err = repo.GetSkillsV2(ctx)
-	assertNotFound(t, err)
-	_, err = (&MemoryRepository{Skills: make([]string, 0)}).GetSkillsV1(ctx)
-	assertNoError(t, err)
-	_, err = (&MemoryRepository{SkillsV2: make([]SkillItem, 0)}).GetSkillsV2(ctx)
-	assertNoError(t, err)
+	assertMemorySkillsNotFound(ctx, t, repo)
+	assertMemorySkillsEmpty(t)
 }
 
 func TestMemoryRepository_SummariesSkills_Errors(t *testing.T) {

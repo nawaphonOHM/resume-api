@@ -45,26 +45,6 @@ func verifySkillsFixtureVersions(ctx context.Context, t *testing.T, repo *MongoR
 	}
 }
 
-func verifySkillsFixtureVersion(ctx context.Context, t *testing.T, fixture skillsFixtureExpectation) {
-	t.Helper()
-	if fixture.version == skillsFixtureVersionTwo {
-		got, err := queryByVersion[[]SkillItem](ctx, fixture.repo.client, fixture.collectionName, fixture.version)
-		assertNoError(t, err)
-		if len(*got) != 1 || (*got)[0].URL != fixture.expected {
-			t.Fatalf("version %d returned %v, expected URL %q", fixture.version, *got, fixture.expected)
-		}
-		return
-	}
-	got, err := queryByVersion[[]string](ctx, fixture.repo.client, fixture.collectionName, fixture.version)
-	assertNoError(t, err)
-	if len(*got) != 1 {
-		t.Fatalf("version %d returned %v, expected one skill", fixture.version, *got)
-	}
-	if (*got)[0] != fixture.expected {
-		t.Fatalf("version %d returned %v, expected %q", fixture.version, *got, fixture.expected)
-	}
-}
-
 func verifyMissingSkillsFixtureVersion(
 	ctx context.Context, t *testing.T, repo *MongoRepository, collectionName string,
 ) {
