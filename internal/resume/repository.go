@@ -25,8 +25,10 @@ type Repository interface {
 	GetLatestPersonalSummary(context.Context) ([]*PersonalSummaryItem, error)
 	// GetLatestNames retrieves the latest name document.
 	GetLatestNames(context.Context) (string, error)
-	// GetSkillsByVersion retrieves the skills document for the specified version.
-	GetSkillsByVersion(context.Context, int32) ([]string, error)
+	// GetSkillsV1 retrieves the version 1 skills document.
+	GetSkillsV1(context.Context) ([]string, error)
+	// GetSkillsV2 retrieves the version 2 skills document.
+	GetSkillsV2(context.Context) ([]SkillItem, error)
 	// GetLatestSummaries retrieves the latest summaries document.
 	GetLatestSummaries(context.Context) ([]string, error)
 	// GetLatestTitles retrieves the latest titles document.

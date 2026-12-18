@@ -24,7 +24,7 @@ type Service interface {
 	// GetSkills retrieves the version 1 skills list.
 	GetSkills(context.Context) ([]string, error)
 	// GetSkillsV2 retrieves the version 2 skills list.
-	GetSkillsV2(context.Context) ([]string, error)
+	GetSkillsV2(context.Context) ([]SkillItem, error)
 	// GetSummaries retrieves the latest resume summaries.
 	GetSummaries(context.Context) ([]string, error)
 	// GetTitles retrieves the latest professional title.

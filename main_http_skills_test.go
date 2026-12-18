@@ -34,12 +34,14 @@ func verifyPopulatedSkillsResponses(t *testing.T, baseURL string) {
 	t.Helper()
 	client := newExperienceHTTPClient(baseURL)
 	verifySkillsResponse(t, client, v1SkillsHTTPPath, []string{"Go", "MongoDB"})
-	verifySkillsResponse(t, client, v2SkillsHTTPPath, []string{"Rust", "PostgreSQL"})
+	verifySkillsResponse(t, client, v2SkillsHTTPPath, []struct {
+		URL string `json:"url"`
+	}{{URL: "spring.svg"}, {URL: "go.svg"}})
 }
 
-func verifySkillsResponse(t *testing.T, client *experienceHTTPClient, path string, expected []string) {
+func verifySkillsResponse[T any](t *testing.T, client *experienceHTTPClient, path string, expected T) {
 	t.Helper()
-	got := requestSuccessData[[]string](t, client, path)
+	got := requestSuccessData[T](t, client, path)
 	if !reflect.DeepEqual(got, expected) {
 		t.Fatalf("GET %s returned %v, expected %v", path, got, expected)
 	}

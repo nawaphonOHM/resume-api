@@ -47,6 +47,14 @@ func verifySkillsFixtureVersions(ctx context.Context, t *testing.T, repo *MongoR
 
 func verifySkillsFixtureVersion(ctx context.Context, t *testing.T, fixture skillsFixtureExpectation) {
 	t.Helper()
+	if fixture.version == skillsFixtureVersionTwo {
+		got, err := queryByVersion[[]SkillItem](ctx, fixture.repo.client, fixture.collectionName, fixture.version)
+		assertNoError(t, err)
+		if len(*got) != 1 || (*got)[0].URL != fixture.expected {
+			t.Fatalf("version %d returned %v, expected URL %q", fixture.version, *got, fixture.expected)
+		}
+		return
+	}
 	got, err := queryByVersion[[]string](ctx, fixture.repo.client, fixture.collectionName, fixture.version)
 	assertNoError(t, err)
 	if len(*got) != 1 {
@@ -84,7 +92,7 @@ func insertSkillsFixtureDocuments(ctx context.Context, t *testing.T, repo *Mongo
 	t.Helper()
 	_, err := repo.client.Collection(collectionName).InsertMany(ctx, []any{
 		Document[[]string]{Value: []string{"v1 skill"}, Version: skillsFixtureVersionOne},
-		Document[[]string]{Value: []string{"v2 skill"}, Version: skillsFixtureVersionTwo},
+		Document[[]SkillItem]{Value: []SkillItem{{URL: "v2 skill.svg"}}, Version: skillsFixtureVersionTwo},
 		Document[[]string]{Value: []string{"v3 skill"}, Version: skillsFixtureVersionThree},
 	})
 	if err != nil {

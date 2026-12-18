@@ -15,7 +15,7 @@ type MemoryRepository struct {
 	Links             []*LinkItem
 	PersonalSummary   []*PersonalSummaryItem
 	Skills            []string
-	SkillsV2          []string
+	SkillsV2          []SkillItem
 	Summaries         []string
 	Titles            string
 	Experience        []*ExperienceItem
