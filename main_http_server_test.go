@@ -36,7 +36,9 @@ var httpTestRepositoryFactories = map[string]func() *resume.MemoryRepository{
 			ExperienceSummary: "Experienced engineer",
 			Summaries:         []string{"Experienced engineer"},
 			Skills:            []string{"Go", "MongoDB"},
-			SkillsV2:          []resume.SkillItem{{URL: "spring.svg"}, {URL: "go.svg"}},
+			SkillsV2: []resume.SkillItem{
+				{URL: "spring.svg", Name: "Spring Boot"}, {URL: "go.svg", Name: "Go"},
+			},
 			PersonalSummary: []*resume.PersonalSummaryItem{{
 				Title: "Introduction", Detail: "HTTP test summary", OrderNumber: 1,
 			}},
