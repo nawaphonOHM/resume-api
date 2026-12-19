@@ -14,9 +14,11 @@ func (r *MongoRepository) GetSkillsV1(ctx context.Context) ([]string, error) {
 	return *res, nil
 }
 
-// GetSkillsV2 retrieves the version 2 skills document from MongoDB.
+const skillDocumentVersionThree = 3
+
+// GetSkillsV2 retrieves the version 3 skills document from MongoDB.
 func (r *MongoRepository) GetSkillsV2(ctx context.Context) ([]SkillItem, error) {
-	res, err := queryByVersion[[]SkillItem](ctx, r.client, collectionSkill, 2)
+	res, err := queryByVersion[[]SkillItem](ctx, r.client, collectionSkill, skillDocumentVersionThree)
 	if err != nil {
 		return nil, err
 	}

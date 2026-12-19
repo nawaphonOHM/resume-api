@@ -166,16 +166,16 @@ The application is configured through environment variables prefixed with `OHM99
       }
       ```
     - **Note**: Queries collection `"skill"` in MongoDB (shape: `{ "version": 1, "value": [...] }`). Returns 404 if no version 1 document exists or its value is empty.
-- `GET /api/v2/skills`: Retrieve URL-based skill entries from the `skill` collection document with `version: 2`.
+- `GET /api/v2/skills`: Retrieve URL-and-name skill entries from the `skill` collection document with `version: 3`.
     - **Success Response (200 OK)**:
       ```json
       {
         "success": true,
-        "data": [{"url": "spring.svg"}, {"url": "go.svg"}],
+        "data": [{"url": "spring.svg", "name": "Spring Boot"}, {"url": "go.svg", "name": "Go"}],
         "timestamp": "2026-09-28T22:00:00Z"
       }
       ```
-    - **Note**: Queries collection `"skill"` in MongoDB (shape: `{ "version": 2, "value": [{"url": "spring.svg"}] }`). Returns 404 if no version 2 document exists or its value is empty; it does not fall back to another version. Unlike v1, v2 preserves each skill as an object with a `url` field.
+    - **Note**: Queries collection `"skill"` in MongoDB (shape: `{ "version": 3, "value": [{"url": "spring.svg", "name": "Spring Boot"}] }`). Returns 404 if no version 3 document exists or its value is empty; it does not fall back to another version. Unlike v1, v2 preserves each skill as an object with `url` and `name` fields.
 - **404 for `/api/v1/summaries`, `/api/v1/skills`, and `/api/v2/skills`** (RFC 9457 Problem Details):
   ```json
   {

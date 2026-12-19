@@ -20,6 +20,7 @@ type skillsFixtureExpectation struct {
 	repo           *MongoRepository
 	collectionName string
 	expected       string
+	expectedName   string
 	version        int32
 }
 
@@ -34,13 +35,14 @@ func TestQuerySkillsByVersion_Integration_SelectsExactVersion(t *testing.T) {
 
 func verifySkillsFixtureVersions(ctx context.Context, t *testing.T, repo *MongoRepository, collectionName string) {
 	t.Helper()
-	for version, expected := range map[int32]string{
-		skillsFixtureVersionOne:   "v1 skill",
-		skillsFixtureVersionTwo:   "v2 skill",
-		skillsFixtureVersionThree: "v3 skill",
+	for version, expected := range map[int32]struct{ url, name string }{
+		skillsFixtureVersionOne:   {url: "v1 skill"},
+		skillsFixtureVersionTwo:   {url: "v2 skill.svg"},
+		skillsFixtureVersionThree: {url: "v3 skill.svg", name: "v3 skill"},
 	} {
 		verifySkillsFixtureVersion(ctx, t, skillsFixtureExpectation{
-			repo: repo, collectionName: collectionName, version: version, expected: expected,
+			repo: repo, collectionName: collectionName, version: version,
+			expected: expected.url, expectedName: expected.name,
 		})
 	}
 }
@@ -73,7 +75,10 @@ func insertSkillsFixtureDocuments(ctx context.Context, t *testing.T, repo *Mongo
 	_, err := repo.client.Collection(collectionName).InsertMany(ctx, []any{
 		Document[[]string]{Value: []string{"v1 skill"}, Version: skillsFixtureVersionOne},
 		Document[[]SkillItem]{Value: []SkillItem{{URL: "v2 skill.svg"}}, Version: skillsFixtureVersionTwo},
-		Document[[]string]{Value: []string{"v3 skill"}, Version: skillsFixtureVersionThree},
+		Document[[]SkillItem]{
+			Value:   []SkillItem{{URL: "v3 skill.svg", Name: "v3 skill"}},
+			Version: skillsFixtureVersionThree,
+		},
 	})
 	if err != nil {
 		t.Fatalf("failed to insert skills fixture documents: %v", err)

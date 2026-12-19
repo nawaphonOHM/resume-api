@@ -35,8 +35,9 @@ func verifyPopulatedSkillsResponses(t *testing.T, baseURL string) {
 	client := newExperienceHTTPClient(baseURL)
 	verifySkillsResponse(t, client, v1SkillsHTTPPath, []string{"Go", "MongoDB"})
 	verifySkillsResponse(t, client, v2SkillsHTTPPath, []struct {
-		URL string `json:"url"`
-	}{{URL: "spring.svg"}, {URL: "go.svg"}})
+		URL  string `json:"url"`
+		Name string `json:"name"`
+	}{{URL: "spring.svg", Name: "Spring Boot"}, {URL: "go.svg", Name: "Go"}})
 }
 
 func verifySkillsResponse[T any](t *testing.T, client *experienceHTTPClient, path string, expected T) {

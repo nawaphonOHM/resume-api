@@ -9,19 +9,30 @@ import (
 
 func verifySkillsFixtureVersion(ctx context.Context, t *testing.T, fixture skillsFixtureExpectation) {
 	t.Helper()
-	if fixture.version == skillsFixtureVersionTwo {
-		verifyV2SkillsFixtureVersion(ctx, t, fixture)
+	if fixture.version == skillsFixtureVersionTwo || fixture.version == skillsFixtureVersionThree {
+		verifySkillItemFixtureVersion(ctx, t, fixture)
 		return
 	}
 	verifyV1SkillsFixtureVersion(ctx, t, fixture)
 }
 
-func verifyV2SkillsFixtureVersion(ctx context.Context, t *testing.T, fixture skillsFixtureExpectation) {
+func verifySkillItemFixtureVersion(ctx context.Context, t *testing.T, fixture skillsFixtureExpectation) {
 	t.Helper()
 	got, err := queryByVersion[[]SkillItem](ctx, fixture.repo.client, fixture.collectionName, fixture.version)
 	assertNoError(t, err)
-	if len(*got) != 1 || (*got)[0].URL != fixture.expected {
-		t.Fatalf("version %d returned %v, expected URL %q", fixture.version, *got, fixture.expected)
+	if len(*got) != 1 {
+		t.Fatalf("version %d returned %v, expected one skill", fixture.version, *got)
+	}
+	assertSkillItemFixture(t, fixture, (*got)[0])
+}
+
+func assertSkillItemFixture(t *testing.T, fixture skillsFixtureExpectation, got SkillItem) {
+	t.Helper()
+	if got.URL != fixture.expected || got.Name != fixture.expectedName {
+		t.Fatalf(
+			"version %d returned %v, expected URL %q and name %q",
+			fixture.version, got, fixture.expected, fixture.expectedName,
+		)
 	}
 }
 
