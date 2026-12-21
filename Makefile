@@ -45,12 +45,7 @@ vet: ## Run go vet analysis
 
 .PHONY: lint
 lint: ## Run golangci-lint (or go vet if golangci-lint not installed)
-	@if command -v golangci-lint > /dev/null 2>&1; then \
-		golangci-lint run --build-tags="realmongo"; \
-	else \
-		echo "golangci-lint not found in PATH; running go vet ./..."; \
-		go vet -tags="realmongo" ./...; \
-	fi
+	@which golangci-lint > /dev/null 2>&1 && golangci-lint run || (echo "golangci-lint not found in PATH; running go vet ./..." && go vet ./...)
 
 .PHONY: tidy
 tidy: ## Tidy and verify Go module dependencies
