@@ -20,6 +20,11 @@ jobs:
           check-latest: true
           cache: true
 
+      - name: Run ai-cheat-detector.sh
+        run: |
+          chmod u+x ./ai-cheat-detector.sh || exit 1 
+           ./ai-cheat-detector.sh
+
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
