@@ -11,6 +11,9 @@
       }
     }
   },
+  "containerEnv": {
+    "GOTOOLCHAIN": "auto"
+  },
   "forwardPorts": [8080],
   "postCreateCommand": "go mod download"
 }
