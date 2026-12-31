@@ -1,0 +1,16 @@
+{
+  "name": "resume-api (Go 1.27)",
+  "image": "mcr.microsoft.com/devcontainers/go:1.27-bookworm",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go"
+      ],
+      "settings": {
+        "go.toolsManagement.autoUpdate": true
+      }
+    }
+  },
+  "forwardPorts": [8080],
+  "postCreateCommand": "go mod download"
+}
